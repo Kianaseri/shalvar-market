@@ -1,122 +1,74 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-
+import "./app.css";
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <header className="site-header">
+        <div className="container site-header__container">
+          <a className="site-header__logo" href="/">
+            شلوار مارکت
+          </a>
+
+          <nav className="site-header__nav" aria-label="منوی اصلی">
+            <a href="/">صفحه اصلی</a>
+            <a href="#products">محصولات</a>
+            <a href="#about">درباره ما</a>
+            <a href="#contact">تماس با ما</a>
+          </nav>
+
+          <a className="site-header__cart" href="#cart">
+            سبد خرید
+          </a>
         </div>
-        <div>
-          <h1>Get started</h1>
+      </header>
+
+      <main>
+        <section className="hero">
+          <div className="container hero__content">
+            <p className="hero__eyebrow">استایل ساده، انتخاب هوشمندانه</p>
+
+            <h1 className="hero__title">
+              استایل مورد علاقه‌ات
+              <br />
+              از اینجا شروع می‌شه
+            </h1>
+
+            <p className="hero__description">
+              مجموعه‌ای از لباس‌های شیک و کاربردی برای سلیقه‌های متفاوت.
+            </p>
+
+            <a className="hero__button" href="#products">
+              مشاهده محصولات
+            </a>
+          </div>
+        </section>
+
+        <section className="container products-section" id="products">
+          <div className="products-section__heading">
+            <h2>محصولات فروشگاه</h2>
+            <p>انتخاب‌هایی برای استایل روزمره شما</p>
+          </div>
+
+          <div className="products-section__empty">
+            محصولات به‌زودی در این بخش نمایش داده می‌شوند.
+          </div>
+        </section>
+
+        <section className="container about-section" id="about">
+          <h2>درباره شلوار مارکت</h2>
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            ما تلاش می‌کنیم تجربه‌ای ساده و مطمئن برای خرید آنلاین لباس فراهم
+            کنیم.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
+      </main>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <footer className="site-footer" id="contact">
+        <div className="container">
+          <p>شلوار مارکت؛ انتخابی برای استایل تو.</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </footer>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
