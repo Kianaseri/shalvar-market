@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import products from "../../data/products";
 import "./ProductList.css";
 
@@ -40,7 +41,11 @@ function ProductList({
       {filteredProducts.length > 0 ? (
         <div className="product-grid">
           {filteredProducts.map((product) => (
-            <article className="product-card" key={product.id}>
+            <Link
+              className="product-card"
+              to={`/product/${product.slug}`}
+              key={product.id}
+            >
               <div className="product-card__image">
                 <span aria-hidden="true">{product.symbol}</span>
 
@@ -58,7 +63,7 @@ function ProductList({
                   {formatPrice(product.price)} تومان
                 </p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       ) : (
