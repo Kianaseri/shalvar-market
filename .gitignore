@@ -1,0 +1,24 @@
+
+# PHP configuration - never upload local credentials
+/server/config/config.php
+
+# Environment variables
+/client/.env
+/client/.env.*
+!/client/.env.example
+
+# Node.js
+/client/node_modules/
+/client/dist/
+
+# Uploaded files
+/server/uploads/*
+!/server/uploads/.htaccess
+
+# Database backups
+/database/backups/*
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
