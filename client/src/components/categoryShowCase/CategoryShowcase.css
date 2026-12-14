@@ -1,0 +1,104 @@
+.category-showcase {
+  padding-block: 72px;
+}
+
+.category-showcase__heading {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.category-showcase__heading h2 {
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.category-showcase__heading p {
+  color: var(--color-text-muted);
+}
+
+.category-showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.category-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-height: 420px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  isolation: isolate;
+}
+
+.category-card__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+
+.category-card:hover .category-card__image {
+  transform: scale(1.05);
+}
+
+.category-card__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 18px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.category-card__title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.category-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .category-showcase {
+    padding-block: 48px;
+  }
+
+  .category-showcase__heading {
+    margin-bottom: 24px;
+  }
+
+  .category-showcase__heading h2 {
+    font-size: 24px;
+  }
+
+  .category-showcase__grid {
+    gap: 14px;
+  }
+
+  .category-card {
+    min-height: 280px;
+  }
+
+  .category-card__overlay {
+    padding: 14px;
+  }
+
+  .category-card__title {
+    font-size: 30px;
+  }
+}

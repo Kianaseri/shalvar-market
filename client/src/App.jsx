@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "./components/header/Header";
+import CategoryShowcase from "./components/categoryShowCase/CategoryShowcase";
 import ProductList from "./components/productList/ProductList";
 import "./App.css";
 
@@ -35,6 +36,8 @@ function App() {
           </div>
         </section>
 
+        <CategoryShowcase />
+
         <ProductList searchTerm={searchTerm} />
 
         <section className="container about-section" id="about">
@@ -48,7 +51,7 @@ function App() {
 
       <footer className="site-footer" id="contact">
         <div className="container">
-          <p>شلوار مارکت؛ انتخابی برای استایل تو.</p>
+          <p>شالوار مارکت؛ انتخابی برای استایل تو.</p>
         </div>
       </footer>
     </>
