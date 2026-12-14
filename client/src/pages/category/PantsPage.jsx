@@ -2,13 +2,13 @@ import ProductList from "../../components/productList/ProductList";
 
 function PantsPage({ searchTerm }) {
   return (
-    <main className="container category-page">
-      <h1 className="category-page__title">انواع شلوار زنانه</h1>
-      <p className="category-page__description">
-        مدل‌های مختلف شلوار را مشاهده و انتخاب کن.
-      </p>
-
-      <ProductList searchTerm={searchTerm || "شلوار"} />
+    <main>
+      <ProductList
+        searchTerm={searchTerm}
+        categoryId="pants"
+        title="انواع شلوار زنانه"
+        description="مدل‌های مختلف شلوار را مشاهده و انتخاب کن."
+      />
     </main>
   );
 }

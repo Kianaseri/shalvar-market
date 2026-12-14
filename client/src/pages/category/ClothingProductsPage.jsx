@@ -1,4 +1,4 @@
-import { useParams, Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import ProductList from "../../components/productList/ProductList";
 import clothingCategories from "../../data/clothingCategories";
 
@@ -12,10 +12,13 @@ function ClothingProductsPage({ searchTerm }) {
   }
 
   return (
-    <main className="container category-page">
-      <h1 className="category-page__title">{category.title}</h1>
-
-      <ProductList searchTerm={searchTerm || category.title} />
+    <main>
+      <ProductList
+        searchTerm={searchTerm}
+        categoryId={category.id}
+        title={`محصولات ${category.title}`}
+        description={`مدل‌های مختلف ${category.title} را مشاهده کن.`}
+      />
     </main>
   );
 }

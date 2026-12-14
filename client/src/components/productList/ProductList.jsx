@@ -1,48 +1,23 @@
+import products from "../../data/products";
 import "./ProductList.css";
 
-const products = [
-  {
-    id: 1,
-    name: "شلوار پارچه‌ای راسته",
-    category: "شلوار زنانه",
-    price: 890000,
-    symbol: "👖",
-    label: "پرفروش",
-  },
-  {
-    id: 2,
-    name: "مانتو کژوال",
-    category: "مانتو",
-    price: 1250000,
-    symbol: "👗",
-    label: "جدید",
-  },
-  {
-    id: 3,
-    name: "شومیز ساده",
-    category: "شومیز",
-    price: 690000,
-    symbol: "👚",
-    label: "",
-  },
-  {
-    id: 4,
-    name: "ست لباس روزمره",
-    category: "ست زنانه",
-    price: 1490000,
-    symbol: "🧥",
-    label: "پیشنهادی",
-  },
-];
-
-function ProductList({ searchTerm = "" }) {
+function ProductList({
+  searchTerm = "",
+  categoryId = "",
+  title = "محصولات فروشگاه",
+  description = "انتخاب‌هایی برای استایل روزمره شما",
+}) {
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
-    return (
+    const matchesCategory = !categoryId || product.categoryId === categoryId;
+
+    const matchesSearch =
+      !normalizedSearch ||
       product.name.toLowerCase().includes(normalizedSearch) ||
-      product.category.toLowerCase().includes(normalizedSearch)
-    );
+      product.category.toLowerCase().includes(normalizedSearch);
+
+    return matchesCategory && matchesSearch;
   });
 
   const formatPrice = (price) => {
@@ -52,8 +27,8 @@ function ProductList({ searchTerm = "" }) {
   return (
     <section className="container products-section" id="products">
       <div className="products-section__heading">
-        <h2>محصولات فروشگاه</h2>
-        <p>انتخاب‌هایی برای استایل روزمره شما</p>
+        <h2>{title}</h2>
+        <p>{description}</p>
       </div>
 
       {normalizedSearch && (
