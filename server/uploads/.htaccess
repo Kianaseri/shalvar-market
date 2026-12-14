@@ -1,0 +1,5 @@
+Options -Indexes
+# Prevent uploaded files from being executed as scripts.
+<FilesMatch "\.(php|phtml|php[0-9]?|phar)$">
+    Require all denied
+</FilesMatch>
