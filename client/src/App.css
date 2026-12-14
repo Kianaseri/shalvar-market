@@ -40,32 +40,6 @@
   background-color: var(--color-primary-hover);
 }
 
-.products-section {
-  padding-block: 80px;
-}
-
-.products-section__heading {
-  margin-bottom: 32px;
-  text-align: center;
-}
-
-.products-section__heading h2 {
-  margin-bottom: 8px;
-  font-size: 28px;
-}
-
-.products-section__heading p {
-  color: var(--color-text-muted);
-}
-
-.products-section__empty {
-  padding: 56px 20px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 .about-section {
   padding-block: 48px;
   text-align: center;
@@ -99,22 +73,6 @@
 
   .hero__description {
     padding-inline: 8px;
-  }
-
-  .products-section {
-    padding-block: 48px;
-  }
-
-  .products-section__heading {
-    margin-bottom: 24px;
-  }
-
-  .products-section__heading h2 {
-    font-size: 24px;
-  }
-
-  .products-section__empty {
-    padding: 36px 16px;
   }
 
   .about-section {

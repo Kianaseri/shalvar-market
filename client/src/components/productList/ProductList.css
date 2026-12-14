@@ -1,0 +1,136 @@
+.products-section {
+  padding-block: 80px;
+}
+
+.products-section__heading {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.products-section__heading h2 {
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.products-section__heading p {
+  color: var(--color-text-muted);
+}
+
+.products-section__search-message {
+  margin-bottom: 24px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.product-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+
+.product-card__image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  background-color: var(--color-surface-muted);
+}
+
+.product-card__image > span:first-child {
+  font-size: 76px;
+}
+
+.product-card__badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.product-card__content {
+  padding: 18px;
+}
+
+.product-card__category {
+  margin-bottom: 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.product-card__title {
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+
+.product-card__price {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.products-section__empty {
+  padding: 56px 20px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .products-section {
+    padding-block: 48px;
+  }
+
+  .products-section__heading {
+    margin-bottom: 24px;
+  }
+
+  .products-section__heading h2 {
+    font-size: 24px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .product-card__image {
+    min-height: 160px;
+  }
+
+  .product-card__image > span:first-child {
+    font-size: 60px;
+  }
+
+  .product-card__content {
+    padding: 14px;
+  }
+
+  .product-card__title {
+    font-size: 14px;
+  }
+
+  .products-section__empty {
+    padding: 36px 16px;
+  }
+}

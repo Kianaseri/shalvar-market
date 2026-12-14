@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "./components/header/Header";
+import ProductList from "./components/productList/ProductList";
 import "./App.css";
 
 function App() {
@@ -16,9 +17,7 @@ function App() {
       <main>
         <section className="hero">
           <div className="container hero__content">
-            <p className="hero__eyebrow">
-              استایل ساده، انتخاب هوشمندانه
-            </p>
+            <p className="hero__eyebrow">استایل ساده، انتخاب هوشمندانه</p>
 
             <h1 className="hero__title">
               استایل مورد علاقه‌ات
@@ -36,27 +35,13 @@ function App() {
           </div>
         </section>
 
-        <section className="container products-section" id="products">
-          <div className="products-section__heading">
-            <h2>محصولات فروشگاه</h2>
-            <p>انتخاب‌هایی برای استایل روزمره شما</p>
-          </div>
-
-          {searchTerm.trim() !== "" && (
-            <p className="products-section__search-message">
-              عبارت جست‌وجو: {searchTerm}
-            </p>
-          )}
-
-          <div className="products-section__empty">
-            محصولات به‌زودی در این بخش نمایش داده می‌شوند.
-          </div>
-        </section>
+        <ProductList searchTerm={searchTerm} />
 
         <section className="container about-section" id="about">
           <h2>درباره شلوار مارکت</h2>
           <p>
-            ما تلاش می‌کنیم تجربه‌ای ساده و مطمئن برای خرید آنلاین لباس فراهم کنیم.
+            ما تلاش می‌کنیم تجربه‌ای ساده و مطمئن برای خرید آنلاین لباس فراهم
+            کنیم.
           </p>
         </section>
       </main>
