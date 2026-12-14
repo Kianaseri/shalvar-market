@@ -1,4 +1,3 @@
-/* Design Tokens*/
 
 :root {
   font-family: Tahoma, Arial, sans-serif;
@@ -30,8 +29,6 @@
   --shadow-md: 0 8px 24px rgb(0 0 0 / 8%);
 }
 
-/* Reset*/
-
 *,
 *::before,
 *::after {
@@ -39,23 +36,30 @@
 }
 
 html {
+  width: 100%;
+  min-height: 100%;
   direction: rtl;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
+  width: 100%;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-
+  overflow-x: clip;
   background-color: var(--color-background);
   color: var(--color-text);
-
   font-family: inherit;
   font-size: 14px;
   line-height: 1.8;
-
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
 }
 
 button,
@@ -93,8 +97,6 @@ h4,
 p {
   margin: 0;
 }
-
-/* Shared Utilities*/
 
 .container {
   width: min(100% - 32px, var(--container-width));

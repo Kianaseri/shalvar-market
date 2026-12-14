@@ -1,30 +1,24 @@
-import "./app.css";
+import { useState } from "react";
+import Header from "./components/header/Header";
+import "./App.css";
+
 function App() {
+  const [searchTerm, setSearchTerm] = useState("");
+
   return (
     <>
-      <header className="site-header">
-        <div className="container site-header__container">
-          <a className="site-header__logo" href="/">
-            شلوار مارکت
-          </a>
-
-          <nav className="site-header__nav" aria-label="منوی اصلی">
-            <a href="/">صفحه اصلی</a>
-            <a href="#products">محصولات</a>
-            <a href="#about">درباره ما</a>
-            <a href="#contact">تماس با ما</a>
-          </nav>
-
-          <a className="site-header__cart" href="#cart">
-            سبد خرید
-          </a>
-        </div>
-      </header>
+      <Header
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        cartCount={0}
+      />
 
       <main>
         <section className="hero">
           <div className="container hero__content">
-            <p className="hero__eyebrow">استایل ساده، انتخاب هوشمندانه</p>
+            <p className="hero__eyebrow">
+              استایل ساده، انتخاب هوشمندانه
+            </p>
 
             <h1 className="hero__title">
               استایل مورد علاقه‌ات
@@ -48,6 +42,12 @@ function App() {
             <p>انتخاب‌هایی برای استایل روزمره شما</p>
           </div>
 
+          {searchTerm.trim() !== "" && (
+            <p className="products-section__search-message">
+              عبارت جست‌وجو: {searchTerm}
+            </p>
+          )}
+
           <div className="products-section__empty">
             محصولات به‌زودی در این بخش نمایش داده می‌شوند.
           </div>
@@ -56,8 +56,7 @@ function App() {
         <section className="container about-section" id="about">
           <h2>درباره شلوار مارکت</h2>
           <p>
-            ما تلاش می‌کنیم تجربه‌ای ساده و مطمئن برای خرید آنلاین لباس فراهم
-            کنیم.
+            ما تلاش می‌کنیم تجربه‌ای ساده و مطمئن برای خرید آنلاین لباس فراهم کنیم.
           </p>
         </section>
       </main>
