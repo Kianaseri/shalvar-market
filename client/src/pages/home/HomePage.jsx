@@ -2,7 +2,7 @@ import CategoryShowcase from "../../components/categoryShowcase/CategoryShowcase
 import ProductList from "../../components/productList/ProductList";
 import "../../App.css";
 
-function HomePage({ searchTerm }) {
+function HomePage({ searchTerm, products, loading, error }) {
   return (
     <>
       <main>
@@ -28,7 +28,12 @@ function HomePage({ searchTerm }) {
 
         <CategoryShowcase />
 
-        <ProductList searchTerm={searchTerm} />
+        <ProductList
+          products={products}
+          searchTerm={searchTerm}
+          loading={loading}
+          error={error}
+        />
 
         <section className="container about-section" id="about">
           <h2>درباره شلوار مارکت</h2>

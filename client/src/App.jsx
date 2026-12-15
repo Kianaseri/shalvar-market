@@ -8,6 +8,7 @@ import ClothingPage from "./pages/category/ClothingPage";
 import ClothingProductsPage from "./pages/category/ClothingProductsPage";
 import ProductDetailsPage from "./pages/product/ProductDetailsPage";
 import CartPage from "./pages/cart/CartPage";
+import { fetchProducts, fetchCategories } from "./services/api";
 import "./App.css";
 
 function getInitialCartItems() {
@@ -45,6 +46,27 @@ function getInitialCartItems() {
 function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [cartItems, setCartItems] = useState(getInitialCartItems);
+
+  const [productList, setProductList] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+
+  const [productsError, setProductsError] = useState("");
+  const [categoriesError, setCategoriesError] = useState("");
+
+  useEffect(() => {
+    fetchProducts()
+      .then(setProductList)
+      .catch((error) => setProductsError(error.message))
+      .finally(() => setProductsLoading(false));
+
+    fetchCategories()
+      .then(setCategories)
+      .catch((error) => setCategoriesError(error.message))
+      .finally(() => setCategoriesLoading(false));
+  }, []);
 
   useEffect(() => {
     try {
@@ -120,18 +142,52 @@ function App() {
       />
 
       <Routes>
-        <Route path="/" element={<HomePage searchTerm={searchTerm} />} />
+        <Route
+          path="/"
+          element={
+            <HomePage
+              searchTerm={searchTerm}
+              products={productList}
+              loading={productsLoading}
+              error={productsError}
+            />
+          }
+        />
 
         <Route
           path="/category/pants"
-          element={<PantsPage searchTerm={searchTerm} />}
+          element={
+            <PantsPage
+              searchTerm={searchTerm}
+              products={productList}
+              loading={productsLoading}
+              error={productsError}
+            />
+          }
         />
 
-        <Route path="/category/clothing" element={<ClothingPage />} />
+        <Route
+          path="/category/clothing"
+          element={
+            <ClothingPage
+              categories={categories}
+              loading={categoriesLoading}
+              error={categoriesError}
+            />
+          }
+        />
 
         <Route
           path="/category/clothing/:slug"
-          element={<ClothingProductsPage searchTerm={searchTerm} />}
+          element={
+            <ClothingProductsPage
+              searchTerm={searchTerm}
+              products={productList}
+              categories={categories}
+              loading={productsLoading || categoriesLoading}
+              error={productsError || categoriesError}
+            />
+          }
         />
 
         <Route

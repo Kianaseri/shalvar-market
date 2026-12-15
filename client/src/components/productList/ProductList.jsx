@@ -1,28 +1,30 @@
 import { Link } from "react-router-dom";
-import products from "../../data/products";
 import "./ProductList.css";
 
 function ProductList({
+  products = [],
   searchTerm = "",
   categoryId = "",
   title = "محصولات فروشگاه",
   description = "انتخاب‌هایی برای استایل روزمره شما",
+  loading = false,
+  error = "",
 }) {
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
-    const matchesCategory = !categoryId || product.categoryId === categoryId;
+    const matchesCategory = !categoryId || product.category_slug === categoryId;
 
     const matchesSearch =
       !normalizedSearch ||
       product.name.toLowerCase().includes(normalizedSearch) ||
-      product.category.toLowerCase().includes(normalizedSearch);
+      (product.category_name || "").toLowerCase().includes(normalizedSearch);
 
     return matchesCategory && matchesSearch;
   });
 
   const formatPrice = (price) => {
-    return new Intl.NumberFormat("fa-IR").format(price);
+    return new Intl.NumberFormat("fa-IR").format(Number(price));
   };
 
   return (
@@ -38,7 +40,11 @@ function ProductList({
         </p>
       )}
 
-      {filteredProducts.length > 0 ? (
+      {loading ? (
+        <div className="products-section__empty">در حال دریافت محصولات...</div>
+      ) : error ? (
+        <div className="products-section__empty">{error}</div>
+      ) : filteredProducts.length > 0 ? (
         <div className="product-grid">
           {filteredProducts.map((product) => (
             <Link
@@ -47,15 +53,17 @@ function ProductList({
               key={product.id}
             >
               <div className="product-card__image">
-                <span aria-hidden="true">{product.symbol}</span>
-
-                {product.label && (
-                  <span className="product-card__badge">{product.label}</span>
+                {product.image ? (
+                  <img src={product.image} alt={product.name} />
+                ) : (
+                  <span aria-hidden="true">👗</span>
                 )}
               </div>
 
               <div className="product-card__content">
-                <p className="product-card__category">{product.category}</p>
+                <p className="product-card__category">
+                  {product.category_name}
+                </p>
 
                 <h3 className="product-card__title">{product.name}</h3>
 

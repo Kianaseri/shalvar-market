@@ -1,23 +1,35 @@
 import { Navigate, useParams } from "react-router-dom";
 import ProductList from "../../components/productList/ProductList";
-import clothingCategories from "../../data/clothingCategories";
 
-function ClothingProductsPage({ searchTerm }) {
+function ClothingProductsPage({
+  searchTerm,
+  products,
+  categories,
+  loading,
+  error,
+}) {
   const { slug } = useParams();
 
-  const category = clothingCategories.find((item) => item.id === slug);
+  const category = categories.find(
+    (item) => item.slug === slug && item.parent_id !== null,
+  );
 
-  if (!category) {
+  if (!loading && !category && !error) {
     return <Navigate to="/category/clothing" replace />;
   }
 
   return (
     <main>
       <ProductList
+        products={products}
         searchTerm={searchTerm}
-        categoryId={category.id}
-        title={`محصولات ${category.title}`}
-        description={`مدل‌های مختلف ${category.title} را مشاهده کن.`}
+        categoryId={slug}
+        title={category ? `محصولات ${category.name}` : "محصولات"}
+        description={
+          category ? `مدل‌های مختلف ${category.name} را مشاهده کن.` : ""
+        }
+        loading={loading}
+        error={error}
       />
     </main>
   );
