@@ -176,6 +176,9 @@
 }
 
 .cart-summary__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 48px;
   border: 0;
@@ -184,8 +187,8 @@
   color: #ffffff;
   font-family: inherit;
   font-size: 15px;
-  cursor: not-allowed;
-  opacity: 0.6;
+  text-align: center;
+  cursor: pointer;
 }
 
 .cart-summary__note {

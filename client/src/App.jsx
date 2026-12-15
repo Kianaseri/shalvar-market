@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Header from "./components/header/Header";
@@ -7,6 +8,7 @@ import ClothingPage from "./pages/category/ClothingPage";
 import ClothingProductsPage from "./pages/category/ClothingProductsPage";
 import ProductDetailsPage from "./pages/product/ProductDetailsPage";
 import CartPage from "./pages/cart/CartPage";
+import CheckoutPage from "./pages/checkout/CheckoutPage";
 import { fetchProducts, fetchCategories } from "./services/api";
 import "./App.css";
 
@@ -29,6 +31,7 @@ function getInitialCartItems() {
         item &&
         typeof item.key === "string" &&
         Number.isInteger(item.productId) &&
+        Number.isInteger(item.variantId) &&
         Number.isInteger(item.price) &&
         Number.isInteger(item.quantity) &&
         item.quantity > 0 &&
@@ -86,7 +89,9 @@ function App() {
 
     const itemKey = `${item.productId}-${item.variantId}`;
 
-    const existingItem = cartItems.find((cartItem) => cartItem.key === itemKey);
+    const existingItem = cartItems.find(
+      (cartItem) => cartItem.key === itemKey,
+    );
 
     if (existingItem && existingItem.quantity >= item.availableStock) {
       return false;
@@ -136,7 +141,10 @@ function App() {
 
         return {
           ...item,
-          quantity: Math.min(maximumQuantity, Math.max(1, nextQuantity)),
+          quantity: Math.min(
+            maximumQuantity,
+            Math.max(1, nextQuantity),
+          ),
         };
       }),
     );
@@ -148,7 +156,14 @@ function App() {
     );
   };
 
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const handleOrderSuccess = () => {
+    setCartItems([]);
+  };
+
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
 
   return (
     <BrowserRouter>
@@ -219,6 +234,16 @@ function App() {
               cartItems={cartItems}
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
+            />
+          }
+        />
+
+        <Route
+          path="/checkout"
+          element={
+            <CheckoutPage
+              cartItems={cartItems}
+              onOrderSuccess={handleOrderSuccess}
             />
           }
         />

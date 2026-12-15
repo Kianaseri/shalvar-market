@@ -110,9 +110,9 @@ function CartPage({ cartItems, onUpdateQuantity, onRemoveItem }) {
             <span>{formatPrice(totalPrice)} تومان</span>
           </div>
 
-          <button className="cart-summary__button" type="button" disabled>
+          <Link className="cart-summary__button" to="/checkout">
             ادامه فرایند خرید
-          </button>
+          </Link>
 
           <p className="cart-summary__note">
             هزینه ارسال در مرحله ثبت سفارش محاسبه خواهد شد.

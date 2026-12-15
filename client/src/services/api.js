@@ -2,12 +2,25 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "http://localhost:7070/shalvar-market/server/api";
 
-async function request(endpoint) {
-  const response = await fetch(`${API_BASE_URL}/${endpoint}`);
-  const result = await response.json();
+async function request(endpoint, options = {}) {
+  const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("پاسخ معتبری از سرور دریافت نشد.");
+  }
 
   if (!response.ok || !result.success) {
-    throw new Error(result.message || "خطا در دریافت اطلاعات از سرور.");
+    throw new Error(result.message || "درخواست با خطا مواجه شد.");
   }
 
   return result.data;
@@ -23,4 +36,11 @@ export function fetchCategories() {
 
 export function fetchProduct(slug) {
   return request(`product.php?slug=${encodeURIComponent(slug)}`);
+}
+
+export function createOrder(orderData) {
+  return request("orders.php", {
+    method: "POST",
+    body: JSON.stringify(orderData),
+  });
 }
