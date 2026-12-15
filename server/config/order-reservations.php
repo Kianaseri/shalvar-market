@@ -26,8 +26,9 @@ function releaseExpiredOrderReservations(PDO $pdo): int
         );
         $release = $pdo->prepare(
             'UPDATE product_variants
-             SET reserved_stock = reserved_stock - :quantity
-             WHERE id = :variant_id AND reserved_stock >= :quantity'
+             SET reserved_stock = reserved_stock - :release_quantity
+             WHERE id = :variant_id
+               AND reserved_stock >= :minimum_quantity'
         );
         $cancel = $pdo->prepare(
             "UPDATE orders
@@ -42,9 +43,11 @@ function releaseExpiredOrderReservations(PDO $pdo): int
         foreach ($orderIds as $orderId) {
             $itemsStmt->execute(['order_id' => $orderId]);
             foreach ($itemsStmt->fetchAll() as $item) {
+                $quantity = (int) $item['quantity'];
                 $release->execute([
-                    'quantity' => (int) $item['quantity'],
+                    'release_quantity' => $quantity,
                     'variant_id' => (int) $item['variant_id'],
+                    'minimum_quantity' => $quantity,
                 ]);
                 if ($release->rowCount() !== 1) {
                     throw new RuntimeException('Reserved stock mismatch for expired order ' . $orderId);

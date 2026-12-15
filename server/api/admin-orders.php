@@ -178,13 +178,16 @@ try {
         if ($nextStatus === 'cancelled') {
             $release = $pdo->prepare(
                 'UPDATE product_variants
-                 SET reserved_stock = reserved_stock - :quantity
-                 WHERE id = :variant_id AND reserved_stock >= :quantity'
+                 SET reserved_stock = reserved_stock - :release_quantity
+                 WHERE id = :variant_id
+                   AND reserved_stock >= :minimum_quantity'
             );
             foreach ($items as $item) {
+                $quantity = (int) $item['quantity'];
                 $release->execute([
-                    'quantity' => (int) $item['quantity'],
+                    'release_quantity' => $quantity,
                     'variant_id' => (int) $item['variant_id'],
+                    'minimum_quantity' => $quantity,
                 ]);
                 if ($release->rowCount() !== 1) {
                     throw new DomainException('موجودی رزروشده یکی از اقلام با اطلاعات سفارش مطابقت ندارد؛ لغو انجام نشد.');
@@ -195,11 +198,11 @@ try {
         if ($nextStatus === 'shipped') {
             $consume = $pdo->prepare(
                 'UPDATE product_variants
-                 SET stock = stock - :quantity,
-                     reserved_stock = reserved_stock - :quantity
+                 SET stock = stock - :stock_deduction,
+                     reserved_stock = reserved_stock - :reserved_deduction
                  WHERE id = :variant_id
-                   AND stock >= :quantity
-                   AND reserved_stock >= :quantity'
+                   AND stock >= :minimum_stock
+                   AND reserved_stock >= :minimum_reserved'
             );
             $movement = $pdo->prepare(
                 'INSERT INTO inventory_movements (
@@ -215,8 +218,11 @@ try {
                 $quantity = (int) $item['quantity'];
                 $previousStock = (int) $item['stock'];
                 $consume->execute([
-                    'quantity' => $quantity,
+                    'stock_deduction' => $quantity,
+                    'reserved_deduction' => $quantity,
                     'variant_id' => (int) $item['variant_id'],
+                    'minimum_stock' => $quantity,
+                    'minimum_reserved' => $quantity,
                 ]);
                 if ($consume->rowCount() !== 1) {
                     throw new DomainException('موجودی یکی از اقلام برای ارسال کافی یا رزرو معتبر نیست.');
