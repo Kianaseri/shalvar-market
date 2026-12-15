@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchProduct } from "../../services/api";
+import { fetchProduct, resolveImageUrl } from "../../services/api";
 import "./ProductDetailsPage.css";
 
 function ProductDetailsPage({ onAddToCart }) {
   const { slug } = useParams();
 
   const [product, setProduct] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [message, setMessage] = useState("");
@@ -17,6 +18,7 @@ function ProductDetailsPage({ onAddToCart }) {
     let isActive = true;
 
     setProduct(null);
+    setSelectedImage(0);
     setSelectedSize("");
     setSelectedColor("");
     setMessage("");
@@ -131,8 +133,29 @@ function ProductDetailsPage({ onAddToCart }) {
       </nav>
 
       <div className="product-details__layout">
-        <div className="product-details__image">
-          <span aria-hidden="true">👗</span>
+        <div>
+          <div className="product-details__image">
+            {product.images?.length ? (
+              <img src={resolveImageUrl(product.images[selectedImage]?.image || product.images[0].image)} alt={product.name} />
+            ) : (
+              <span aria-hidden="true">👗</span>
+            )}
+          </div>
+          {product.images?.length > 1 && (
+            <div className="product-details__thumbnails">
+              {product.images.map((image, index) => (
+                <button
+                  type="button"
+                  key={image.id}
+                  className={selectedImage === index ? "is-selected" : ""}
+                  onClick={() => setSelectedImage(index)}
+                  aria-label={`نمایش تصویر ${index + 1}`}
+                >
+                  <img src={resolveImageUrl(image.image)} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="product-details__content">

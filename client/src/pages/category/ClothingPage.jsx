@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { resolveImageUrl } from "../../services/api";
 import "./CategoryPages.css";
 
 function ClothingPage({ categories, loading, error }) {
@@ -29,7 +30,8 @@ function ClothingPage({ categories, loading, error }) {
               to={`/category/clothing/${category.slug}`}
               key={category.id}
             >
-              {category.name}
+              {category.image && <img src={resolveImageUrl(category.image)} alt="" />}
+              <span>{category.name}</span>
             </Link>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { resolveImageUrl } from "../../services/api";
 import "./ProductList.css";
 
 function ProductList({
@@ -54,7 +55,7 @@ function ProductList({
             >
               <div className="product-card__image">
                 {product.image ? (
-                  <img src={product.image} alt={product.name} />
+                  <img src={resolveImageUrl(product.image)} alt={product.name} loading="lazy" />
                 ) : (
                   <span aria-hidden="true">👗</span>
                 )}

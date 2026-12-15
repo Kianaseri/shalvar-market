@@ -81,6 +81,50 @@ function adminRequireAuthenticated(): array
         ]);
     }
 
+    global $pdo;
+
+    if ($pdo instanceof PDO) {
+        $stmt = $pdo->prepare(
+            'SELECT role, is_active FROM users WHERE id = :id LIMIT 1'
+        );
+        $stmt->execute(['id' => (int) $admin['id']]);
+        $account = $stmt->fetch();
+
+        if (
+            !$account ||
+            $account['role'] !== 'admin' ||
+            (int) $account['is_active'] !== 1
+        ) {
+            adminDestroySession();
+            adminSendResponse(401, [
+                'success' => false,
+                'message' => 'دسترسی این حساب مدیر غیرفعال شده است.',
+            ]);
+        }
+    }
+
+    global $pdo;
+
+    if ($pdo instanceof PDO) {
+        $stmt = $pdo->prepare(
+            'SELECT role, is_active FROM users WHERE id = :id LIMIT 1'
+        );
+        $stmt->execute(['id' => (int) $admin['id']]);
+        $account = $stmt->fetch();
+
+        if (
+            !$account ||
+            $account['role'] !== 'admin' ||
+            (int) $account['is_active'] !== 1
+        ) {
+            adminDestroySession();
+            adminSendResponse(401, [
+                'success' => false,
+                'message' => 'دسترسی این حساب مدیر غیرفعال شده است.',
+            ]);
+        }
+    }
+
     $_SESSION['admin_last_activity'] = time();
 
     return $admin;

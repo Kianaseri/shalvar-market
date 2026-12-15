@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/order-reservations.php';
+
+releaseExpiredOrderReservations($pdo);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
@@ -242,6 +245,18 @@ try {
     ]);
 
     $orderId = (int) $pdo->lastInsertId();
+
+    $historyStmt = $pdo->prepare(
+        "INSERT INTO order_status_history (
+            order_id, admin_id, from_status, to_status, note
+         ) VALUES (
+            :order_id, NULL, 'awaiting_shipping', 'awaiting_shipping', :note
+         )"
+    );
+    $historyStmt->execute([
+        'order_id' => $orderId,
+        'note' => 'سفارش توسط مشتری ثبت شد.',
+    ]);
 
     $insertItem = $pdo->prepare(
         'INSERT INTO order_items (

@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/order-reservations.php';
+
+releaseExpiredOrderReservations($pdo);
 
 try {
     $categorySlug = trim($_GET['category'] ?? '');
@@ -33,8 +36,10 @@ try {
     }
 
     if ($search !== '') {
-        $sql .= ' AND (p.name LIKE :search OR p.description LIKE :search)';
-        $params['search'] = '%' . $search . '%';
+        $sql .= ' AND (p.name LIKE :search_name OR p.description LIKE :search_description)';
+        $term = '%' . $search . '%';
+        $params['search_name'] = $term;
+        $params['search_description'] = $term;
     }
 
     $sql .= ' ORDER BY p.created_at DESC, p.id DESC';

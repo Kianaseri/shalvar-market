@@ -223,12 +223,14 @@ function adminValidateImages(array $images): array
 function adminSaveVariants(
     PDO $pdo,
     int $productId,
+    int $adminId,
+    string $productName,
     array $variants
 ): void {
     foreach ($variants as $variant) {
         if ($variant['id'] !== null) {
             $stmt = $pdo->prepare(
-                'SELECT id, reserved_stock
+                'SELECT id, stock, reserved_stock, size, color_name
                  FROM product_variants
                  WHERE id = :id AND product_id = :product_id
                  FOR UPDATE'
@@ -272,6 +274,28 @@ function adminSaveVariants(
                 'id' => $variant['id'],
                 'product_id' => $productId,
             ]);
+
+            if ((int) $existing['stock'] !== $variant['stock']) {
+                $movement = $pdo->prepare(
+                    'INSERT INTO inventory_movements (
+                        variant_id, admin_id, product_name_snapshot, variant_snapshot,
+                        previous_stock, new_stock, change_amount, note
+                     ) VALUES (
+                        :variant_id, :admin_id, :product_name, :variant,
+                        :previous_stock, :new_stock, :change_amount, :note
+                     )'
+                );
+                $movement->execute([
+                    'variant_id' => $variant['id'],
+                    'admin_id' => $adminId,
+                    'product_name' => $productName,
+                    'variant' => $variant['size'] . ' / ' . $variant['color_name'],
+                    'previous_stock' => (int) $existing['stock'],
+                    'new_stock' => $variant['stock'],
+                    'change_amount' => $variant['stock'] - (int) $existing['stock'],
+                    'note' => 'اصلاح موجودی هنگام ویرایش محصول',
+                ]);
+            }
         } else {
             $stmt = $pdo->prepare(
                 'INSERT INTO product_variants (
@@ -292,6 +316,28 @@ function adminSaveVariants(
                 'stock' => $variant['stock'],
                 'is_active' => $variant['is_active'],
             ]);
+
+            $newVariantId = (int) $pdo->lastInsertId();
+            if ($variant['stock'] > 0) {
+                $movement = $pdo->prepare(
+                    'INSERT INTO inventory_movements (
+                        variant_id, admin_id, product_name_snapshot, variant_snapshot,
+                        previous_stock, new_stock, change_amount, note
+                     ) VALUES (
+                        :variant_id, :admin_id, :product_name, :variant,
+                        0, :new_stock, :change_amount, :note
+                     )'
+                );
+                $movement->execute([
+                    'variant_id' => $newVariantId,
+                    'admin_id' => $adminId,
+                    'product_name' => $productName,
+                    'variant' => $variant['size'] . ' / ' . $variant['color_name'],
+                    'new_stock' => $variant['stock'],
+                    'change_amount' => $variant['stock'],
+                    'note' => 'ثبت موجودی اولیه تنوع محصول',
+                ]);
+            }
         }
     }
 }
@@ -357,17 +403,45 @@ try {
              ORDER BY p.created_at DESC, p.id DESC'
         );
 
+        $products = $productsStmt->fetchAll();
+        $variantsStmt = $pdo->query(
+            'SELECT id, product_id, sku, size, color_name, color_hex,
+                    stock, reserved_stock, is_active
+             FROM product_variants
+             ORDER BY product_id ASC, size ASC, color_name ASC'
+        );
+        $variantsByProduct = [];
+        foreach ($variantsStmt->fetchAll() as $variant) {
+            $variantsByProduct[(int) $variant['product_id']][] = $variant;
+        }
+
+        $imagesStmt = $pdo->query(
+            'SELECT id, product_id, image, sort_order, is_primary
+             FROM product_images
+             ORDER BY product_id ASC, is_primary DESC, sort_order ASC, id ASC'
+        );
+        $imagesByProduct = [];
+        foreach ($imagesStmt->fetchAll() as $image) {
+            $imagesByProduct[(int) $image['product_id']][] = $image;
+        }
+
+        foreach ($products as &$product) {
+            $productId = (int) $product['id'];
+            $product['variants'] = $variantsByProduct[$productId] ?? [];
+            $product['images'] = $imagesByProduct[$productId] ?? [];
+        }
+        unset($product);
+
         $categoriesStmt = $pdo->query(
-            'SELECT id, name, slug
+            'SELECT id, parent_id, name, slug, is_active
              FROM categories
-             WHERE is_active = 1
              ORDER BY sort_order ASC, id ASC'
         );
 
         adminSendResponse(200, [
             'success' => true,
             'data' => [
-                'products' => $productsStmt->fetchAll(),
+                'products' => $products,
                 'categories' => $categoriesStmt->fetchAll(),
             ],
         ]);
@@ -479,7 +553,7 @@ try {
         $productId = (int) $pdo->lastInsertId();
 
         if ($variants !== null) {
-            adminSaveVariants($pdo, $productId, $variants);
+            adminSaveVariants($pdo, $productId, (int) $admin['id'], $productData['name'], $variants);
         }
 
         if ($images !== null) {
@@ -542,7 +616,7 @@ try {
     ]);
 
     if ($variants !== null) {
-        adminSaveVariants($pdo, $productId, $variants);
+        adminSaveVariants($pdo, $productId, (int) $admin['id'], $productData['name'], $variants);
     }
 
     if ($images !== null) {

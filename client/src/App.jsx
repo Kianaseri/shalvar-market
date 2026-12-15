@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -90,10 +90,10 @@ function AppContent() {
 
   const isAdminPage = location.pathname.startsWith("/admin");
 
-  const refreshProducts = async () => {
+  const refreshProducts = useCallback(async () => {
     const products = await fetchProducts();
     setProductList(products);
-  };
+  }, []);
 
   useEffect(() => {
     refreshProducts()
@@ -104,7 +104,7 @@ function AppContent() {
       .then(setCategories)
       .catch((error) => setCategoriesError(error.message))
       .finally(() => setCategoriesLoading(false));
-  }, []);
+  }, [refreshProducts]);
 
   useEffect(() => {
     fetchAdminSession()
@@ -141,6 +141,10 @@ function AppContent() {
 
     setAdmin(null);
     setCsrfToken("");
+  };
+
+  const handleAdminPasswordChanged = (nextToken) => {
+    setCsrfToken(nextToken);
   };
 
   const handleAddToCart = (item) => {
@@ -326,6 +330,7 @@ function AppContent() {
                 admin={admin}
                 csrfToken={csrfToken}
                 onLogout={handleAdminLogout}
+                onPasswordChanged={handleAdminPasswordChanged}
                 onProductsChanged={refreshProducts}
               />
             </ProtectedAdminRoute>

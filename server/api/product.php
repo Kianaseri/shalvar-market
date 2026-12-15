@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/cors.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/order-reservations.php';
+
+releaseExpiredOrderReservations($pdo);
 
 $slug = trim($_GET['slug'] ?? '');
 
