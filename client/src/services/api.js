@@ -44,3 +44,30 @@ export function createOrder(orderData) {
     body: JSON.stringify(orderData),
   });
 }
+
+// Admin authentication
+
+export function loginAdmin(credentials) {
+  return request("admin-login.php", {
+    method: "POST",
+    credentials: "include",
+    body: JSON.stringify(credentials),
+  });
+}
+
+export function fetchAdminSession() {
+  return request("admin-session.php", {
+    method: "GET",
+    credentials: "include",
+  });
+}
+
+export function logoutAdmin(csrfToken) {
+  return request("admin-logout.php", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+    },
+  });
+}

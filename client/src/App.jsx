@@ -1,6 +1,11 @@
-
 import { useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import Header from "./components/header/Header";
 import HomePage from "./pages/home/HomePage";
 import PantsPage from "./pages/category/PantsPage";
@@ -9,7 +14,15 @@ import ClothingProductsPage from "./pages/category/ClothingProductsPage";
 import ProductDetailsPage from "./pages/product/ProductDetailsPage";
 import CartPage from "./pages/cart/CartPage";
 import CheckoutPage from "./pages/checkout/CheckoutPage";
-import { fetchProducts, fetchCategories } from "./services/api";
+import AdminLoginPage from "./pages/admin/AdminLoginPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import {
+  fetchProducts,
+  fetchCategories,
+  loginAdmin,
+  fetchAdminSession,
+  logoutAdmin,
+} from "./services/api";
 import "./App.css";
 
 function getInitialCartItems() {
@@ -45,7 +58,21 @@ function getInitialCartItems() {
   }
 }
 
-function App() {
+function ProtectedAdminRoute({ admin, authLoading, children }) {
+  if (authLoading) {
+    return <div className="admin-loading">در حال بررسی نشست مدیر...</div>;
+  }
+
+  if (!admin) {
+    return <Navigate to="/admin/login" replace />;
+  }
+
+  return children;
+}
+
+function AppContent() {
+  const location = useLocation();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [cartItems, setCartItems] = useState(getInitialCartItems);
 
@@ -57,6 +84,12 @@ function App() {
 
   const [productsError, setProductsError] = useState("");
   const [categoriesError, setCategoriesError] = useState("");
+
+  const [admin, setAdmin] = useState(null);
+  const [csrfToken, setCsrfToken] = useState("");
+  const [authLoading, setAuthLoading] = useState(true);
+
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     fetchProducts()
@@ -71,12 +104,41 @@ function App() {
   }, []);
 
   useEffect(() => {
+    fetchAdminSession()
+      .then((data) => {
+        setAdmin(data.admin);
+        setCsrfToken(data.csrfToken);
+      })
+      .catch(() => {
+        setAdmin(null);
+        setCsrfToken("");
+      })
+      .finally(() => setAuthLoading(false));
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem("shalvar-market-cart", JSON.stringify(cartItems));
     } catch {
       console.error("Unable to save cart items.");
     }
   }, [cartItems]);
+
+  const handleAdminLogin = async (credentials) => {
+    const data = await loginAdmin(credentials);
+
+    setAdmin(data.admin);
+    setCsrfToken(data.csrfToken);
+
+    return data.admin;
+  };
+
+  const handleAdminLogout = async () => {
+    await logoutAdmin(csrfToken);
+
+    setAdmin(null);
+    setCsrfToken("");
+  };
 
   const handleAddToCart = (item) => {
     if (
@@ -89,9 +151,7 @@ function App() {
 
     const itemKey = `${item.productId}-${item.variantId}`;
 
-    const existingItem = cartItems.find(
-      (cartItem) => cartItem.key === itemKey,
-    );
+    const existingItem = cartItems.find((cartItem) => cartItem.key === itemKey);
 
     if (existingItem && existingItem.quantity >= item.availableStock) {
       return false;
@@ -141,10 +201,7 @@ function App() {
 
         return {
           ...item,
-          quantity: Math.min(
-            maximumQuantity,
-            Math.max(1, nextQuantity),
-          ),
+          quantity: Math.min(maximumQuantity, Math.max(1, nextQuantity)),
         };
       }),
     );
@@ -160,18 +217,17 @@ function App() {
     setCartItems([]);
   };
 
-  const cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
-    0,
-  );
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <BrowserRouter>
-      <Header
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        cartCount={cartCount}
-      />
+    <>
+      {!isAdminPage && (
+        <Header
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          cartCount={cartCount}
+        />
+      )}
 
       <Routes>
         <Route
@@ -247,7 +303,37 @@ function App() {
             />
           }
         />
+
+        <Route
+          path="/admin/login"
+          element={
+            authLoading ? (
+              <div className="admin-loading">در حال بررسی نشست مدیر...</div>
+            ) : admin ? (
+              <Navigate to="/admin" replace />
+            ) : (
+              <AdminLoginPage onLogin={handleAdminLogin} />
+            )
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdminRoute admin={admin} authLoading={authLoading}>
+              <AdminDashboardPage admin={admin} onLogout={handleAdminLogout} />
+            </ProtectedAdminRoute>
+          }
+        />
       </Routes>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }
