@@ -1,24 +1,87 @@
-import { useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import products from "../../data/products";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { fetchProduct } from "../../services/api";
 import "./ProductDetailsPage.css";
 
 function ProductDetailsPage({ onAddToCart }) {
   const { slug } = useParams();
 
-  const product = products.find((item) => item.slug === slug);
-
+  const [product, setProduct] = useState(null);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!product) {
-    return <Navigate to="/" replace />;
-  }
+  useEffect(() => {
+    let isActive = true;
+
+    setProduct(null);
+    setSelectedSize("");
+    setSelectedColor("");
+    setMessage("");
+    setError("");
+    setLoading(true);
+
+    fetchProduct(slug)
+      .then((data) => {
+        if (isActive) {
+          setProduct(data);
+        }
+      })
+      .catch((requestError) => {
+        if (isActive) {
+          setError(requestError.message);
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [slug]);
 
   const formatPrice = (price) => {
-    return new Intl.NumberFormat("fa-IR").format(price);
+    return new Intl.NumberFormat("fa-IR").format(Number(price));
   };
+
+  if (loading) {
+    return (
+      <main className="container product-details">
+        <p>در حال دریافت اطلاعات محصول...</p>
+      </main>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <main className="container product-details">
+        <p>{error || "محصول مورد نظر پیدا نشد."}</p>
+        <Link to="/">بازگشت به صفحه اصلی</Link>
+      </main>
+    );
+  }
+
+  const variants = product.variants || [];
+
+  const sizes = [...new Set(variants.map((variant) => variant.size))];
+  const colors = [...new Set(variants.map((variant) => variant.color_name))];
+
+  const selectedVariant = variants.find(
+    (variant) =>
+      variant.size === selectedSize && variant.color_name === selectedColor,
+  );
+
+  const availableStock = selectedVariant
+    ? Math.max(
+        0,
+        Number(selectedVariant.stock) - Number(selectedVariant.reserved_stock),
+      )
+    : 0;
 
   const handleAddToCart = () => {
     if (!selectedSize || !selectedColor) {
@@ -26,15 +89,27 @@ function ProductDetailsPage({ onAddToCart }) {
       return;
     }
 
-    onAddToCart({
-      productId: product.id,
+    if (!selectedVariant || availableStock <= 0) {
+      setMessage("این ترکیب از سایز و رنگ در حال حاضر موجود نیست.");
+      return;
+    }
+
+    const added = onAddToCart({
+      productId: Number(product.id),
+      variantId: Number(selectedVariant.id),
       name: product.name,
-      price: product.price,
+      price: Number(product.price),
       size: selectedSize,
       color: selectedColor,
+      availableStock,
+      symbol: "👗",
     });
 
-    setMessage("محصول با موفقیت به سبد خرید اضافه شد.");
+    if (added) {
+      setMessage("محصول با موفقیت به سبد خرید اضافه شد.");
+    } else {
+      setMessage("تعداد درخواستی از موجودی محصول بیشتر است.");
+    }
   };
 
   return (
@@ -43,9 +118,13 @@ function ProductDetailsPage({ onAddToCart }) {
         <Link to="/">صفحه اصلی</Link>
         <span>/</span>
         <Link
-          to={`/category/${product.categoryId === "pants" ? "pants" : "clothing"}`}
+          to={
+            product.category_slug === "pants"
+              ? "/category/pants"
+              : "/category/clothing"
+          }
         >
-          {product.category}
+          {product.category_name}
         </Link>
         <span>/</span>
         <span>{product.name}</span>
@@ -53,15 +132,11 @@ function ProductDetailsPage({ onAddToCart }) {
 
       <div className="product-details__layout">
         <div className="product-details__image">
-          <span aria-hidden="true">{product.symbol}</span>
-
-          {product.label && (
-            <span className="product-details__badge">{product.label}</span>
-          )}
+          <span aria-hidden="true">👗</span>
         </div>
 
         <div className="product-details__content">
-          <p className="product-details__category">{product.category}</p>
+          <p className="product-details__category">{product.category_name}</p>
 
           <h1 className="product-details__title">{product.name}</h1>
 
@@ -75,7 +150,7 @@ function ProductDetailsPage({ onAddToCart }) {
             <h2>انتخاب سایز</h2>
 
             <div className="product-details__choices">
-              {product.sizes.map((size) => (
+              {sizes.map((size) => (
                 <button
                   className={`product-details__choice ${
                     selectedSize === size ? "is-selected" : ""
@@ -98,7 +173,7 @@ function ProductDetailsPage({ onAddToCart }) {
             <h2>انتخاب رنگ</h2>
 
             <div className="product-details__choices">
-              {product.colors.map((color) => (
+              {colors.map((color) => (
                 <button
                   className={`product-details__choice ${
                     selectedColor === color ? "is-selected" : ""
@@ -117,10 +192,19 @@ function ProductDetailsPage({ onAddToCart }) {
             </div>
           </div>
 
+          {selectedSize && selectedColor && (
+            <p className="product-details__message" role="status">
+              {selectedVariant && availableStock > 0
+                ? `موجودی: ${formatPrice(availableStock)} عدد`
+                : "این ترکیب از سایز و رنگ ناموجود است."}
+            </p>
+          )}
+
           <button
             className="product-details__add-button"
             type="button"
             onClick={handleAddToCart}
+            disabled={!selectedVariant || availableStock <= 0}
           >
             افزودن به سبد خرید
           </button>
@@ -128,6 +212,12 @@ function ProductDetailsPage({ onAddToCart }) {
           {message && (
             <p className="product-details__message" role="status">
               {message}
+            </p>
+          )}
+
+          {variants.length === 0 && (
+            <p className="product-details__message" role="status">
+              برای این محصول هنوز تنوعی ثبت نشده است.
             </p>
           )}
         </div>

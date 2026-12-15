@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Header from "./components/header/Header";
-import products from "./data/products";
 import HomePage from "./pages/home/HomePage";
 import PantsPage from "./pages/category/PantsPage";
 import ClothingPage from "./pages/category/ClothingPage";
@@ -77,25 +76,35 @@ function App() {
   }, [cartItems]);
 
   const handleAddToCart = (item) => {
-    const product = products.find(
-      (productItem) => productItem.id === item.productId,
-    );
-
-    if (!product) {
-      return;
+    if (
+      !Number.isInteger(item.variantId) ||
+      !Number.isInteger(item.availableStock) ||
+      item.availableStock <= 0
+    ) {
+      return false;
     }
 
-    const itemKey = `${item.productId}-${item.size}-${item.color}`;
+    const itemKey = `${item.productId}-${item.variantId}`;
+
+    const existingItem = cartItems.find((cartItem) => cartItem.key === itemKey);
+
+    if (existingItem && existingItem.quantity >= item.availableStock) {
+      return false;
+    }
 
     setCartItems((currentItems) => {
-      const existingItem = currentItems.find(
+      const currentItem = currentItems.find(
         (cartItem) => cartItem.key === itemKey,
       );
 
-      if (existingItem) {
+      if (currentItem) {
         return currentItems.map((cartItem) =>
           cartItem.key === itemKey
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
+            ? {
+                ...cartItem,
+                quantity: cartItem.quantity + 1,
+                availableStock: item.availableStock,
+              }
             : cartItem,
         );
       }
@@ -105,23 +114,31 @@ function App() {
         {
           ...item,
           key: itemKey,
-          symbol: product.symbol,
           quantity: 1,
         },
       ];
     });
+
+    return true;
   };
 
   const handleUpdateQuantity = (itemKey, change) => {
     setCartItems((currentItems) =>
-      currentItems.map((item) =>
-        item.key === itemKey
-          ? {
-              ...item,
-              quantity: Math.max(1, item.quantity + change),
-            }
-          : item,
-      ),
+      currentItems.map((item) => {
+        if (item.key !== itemKey) {
+          return item;
+        }
+
+        const nextQuantity = item.quantity + change;
+        const maximumQuantity = Number.isInteger(item.availableStock)
+          ? item.availableStock
+          : Number.MAX_SAFE_INTEGER;
+
+        return {
+          ...item,
+          quantity: Math.min(maximumQuantity, Math.max(1, nextQuantity)),
+        };
+      }),
     );
   };
 

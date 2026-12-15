@@ -20,3 +20,7 @@ export function fetchProducts() {
 export function fetchCategories() {
   return request("categories.php");
 }
+
+export function fetchProduct(slug) {
+  return request(`product.php?slug=${encodeURIComponent(slug)}`);
+}
