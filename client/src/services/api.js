@@ -71,3 +71,45 @@ export function logoutAdmin(csrfToken) {
     },
   });
 }
+
+// Admin product management
+
+export function fetchAdminProducts() {
+  return request("admin-products.php", {
+    method: "GET",
+    credentials: "include",
+  });
+}
+
+export function createAdminProduct(productData, csrfToken) {
+  return request("admin-products.php", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(productData),
+  });
+}
+
+export function updateAdminProduct(productId, productData, csrfToken) {
+  return request(`admin-products.php?id=${productId}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify(productData),
+  });
+}
+
+export function updateAdminProductStatus(productId, isActive, csrfToken) {
+  return request(`admin-products.php?id=${productId}`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+    },
+    body: JSON.stringify({ isActive }),
+  });
+}

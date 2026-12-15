@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
+
 import Header from "./components/header/Header";
 import HomePage from "./pages/home/HomePage";
 import PantsPage from "./pages/category/PantsPage";
@@ -16,6 +17,7 @@ import CartPage from "./pages/cart/CartPage";
 import CheckoutPage from "./pages/checkout/CheckoutPage";
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+
 import {
   fetchProducts,
   fetchCategories,
@@ -23,21 +25,18 @@ import {
   fetchAdminSession,
   logoutAdmin,
 } from "./services/api";
+
 import "./App.css";
 
 function getInitialCartItems() {
   try {
     const savedCart = localStorage.getItem("shalvar-market-cart");
 
-    if (!savedCart) {
-      return [];
-    }
+    if (!savedCart) return [];
 
     const parsedCart = JSON.parse(savedCart);
 
-    if (!Array.isArray(parsedCart)) {
-      return [];
-    }
+    if (!Array.isArray(parsedCart)) return [];
 
     return parsedCart.filter((item) => {
       return (
@@ -91,9 +90,13 @@ function AppContent() {
 
   const isAdminPage = location.pathname.startsWith("/admin");
 
+  const refreshProducts = async () => {
+    const products = await fetchProducts();
+    setProductList(products);
+  };
+
   useEffect(() => {
-    fetchProducts()
-      .then(setProductList)
+    refreshProducts()
       .catch((error) => setProductsError(error.message))
       .finally(() => setProductsLoading(false));
 
@@ -190,9 +193,7 @@ function AppContent() {
   const handleUpdateQuantity = (itemKey, change) => {
     setCartItems((currentItems) =>
       currentItems.map((item) => {
-        if (item.key !== itemKey) {
-          return item;
-        }
+        if (item.key !== itemKey) return item;
 
         const nextQuantity = item.quantity + change;
         const maximumQuantity = Number.isInteger(item.availableStock)
@@ -321,7 +322,12 @@ function AppContent() {
           path="/admin"
           element={
             <ProtectedAdminRoute admin={admin} authLoading={authLoading}>
-              <AdminDashboardPage admin={admin} onLogout={handleAdminLogout} />
+              <AdminDashboardPage
+                admin={admin}
+                csrfToken={csrfToken}
+                onLogout={handleAdminLogout}
+                onProductsChanged={refreshProducts}
+              />
             </ProtectedAdminRoute>
           }
         />
