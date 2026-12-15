@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "./Header.css";
 
 function Header({ searchTerm, onSearchChange, cartCount = 0 }) {
@@ -37,15 +38,15 @@ function Header({ searchTerm, onSearchChange, cartCount = 0 }) {
     <>
       <header className="site-header">
         <div className="container site-header__container">
-          <a className="site-header__logo" href="/">
+          <Link className="site-header__logo" to="/">
             شلوار مارکت
-          </a>
+          </Link>
 
           <nav className="site-header__desktop-nav" aria-label="منوی اصلی">
-            <a href="/">صفحه اصلی</a>
-            <a href="#products">محصولات</a>
-            <a href="#about">درباره ما</a>
-            <a href="#contact">تماس با ما</a>
+            <Link to="/">صفحه اصلی</Link>
+            <Link to="/#products">محصولات</Link>
+            <Link to="/#about">درباره ما</Link>
+            <Link to="/#contact">تماس با ما</Link>
           </nav>
 
           <div className="site-header__actions">
@@ -59,10 +60,10 @@ function Header({ searchTerm, onSearchChange, cartCount = 0 }) {
               />
             </label>
 
-            <a className="site-header__cart" href="#cart">
+            <Link className="site-header__cart" to="/cart">
               سبد خرید
               <span className="site-header__cart-count">{cartCount}</span>
-            </a>
+            </Link>
 
             <button
               className="site-header__menu-toggle"
@@ -110,25 +111,33 @@ function Header({ searchTerm, onSearchChange, cartCount = 0 }) {
         </div>
 
         <nav className="mobile-menu__nav" aria-label="منوی موبایل">
-          <a href="/" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
+          <Link to="/" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
             صفحه اصلی
-          </a>
+          </Link>
 
-          <a
-            href="#products"
+          <Link
+            to="/#products"
             onClick={closeMenu}
             tabIndex={isMenuOpen ? 0 : -1}
           >
             محصولات
-          </a>
+          </Link>
 
-          <a href="#about" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
+          <Link to="/#about" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
             درباره ما
-          </a>
+          </Link>
 
-          <a href="#contact" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
+          <Link
+            to="/#contact"
+            onClick={closeMenu}
+            tabIndex={isMenuOpen ? 0 : -1}
+          >
             تماس با ما
-          </a>
+          </Link>
+
+          <Link to="/cart" onClick={closeMenu} tabIndex={isMenuOpen ? 0 : -1}>
+            سبد خرید ({cartCount})
+          </Link>
         </nav>
 
         <div className="mobile-menu__footer">
