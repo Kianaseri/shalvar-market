@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchAdminBanners, saveAdminBanner, updateAdminBannerStatus, uploadAdminImage, resolveImageUrl } from "../../../services/api";
+import { fetchAdminBanners, saveAdminBanner, updateAdminBannerStatus, deleteAdminBanner, uploadAdminImage, resolveImageUrl } from "../../../services/api";
 import { Alert, Empty, Loading, Modal, StatusPill, formatNumber } from "./AdminShared";
 
 const blank = () => ({ image: "", link: "", sortOrder: "0" });
@@ -9,6 +9,7 @@ function AdminBanners({ csrfToken }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(blank);
@@ -87,13 +88,31 @@ function AdminBanners({ csrfToken }) {
     } catch (requestError) { setError(requestError.message); }
   };
 
+  const remove = async (banner) => {
+    const confirmed = window.confirm(`آیا از حذف بنر شماره ${banner.id} مطمئن هستید؟ این عملیات قابل بازگشت نیست.`);
+    if (!confirmed) return;
+
+    setDeletingId(banner.id);
+    setError("");
+    setSuccess("");
+    try {
+      await deleteAdminBanner(banner.id, csrfToken);
+      setBanners((current) => current.filter((item) => item.id !== banner.id));
+      setSuccess("بنر با موفقیت حذف شد.");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="admin-section">
       <Alert error={error} success={success} />
       <section className="admin-panel">
         <div className="admin-panel__heading admin-panel__heading--actions">
           <div><h2>بنرهای صفحه اصلی</h2><p>{formatNumber(banners.length)} بنر ثبت‌شده</p></div>
-          <button type="button" className="admin-button admin-button--primary" onClick={openCreate}>افزودن بنر</button>
+          <button type="button" className="admin-button admin-button--primary" onClick={openCreate} disabled={banners.length >= 5}>افزودن بنر</button>
         </div>
         {loading ? <Loading /> : banners.length === 0 ? <Empty>هنوز بنری ثبت نشده است.</Empty> : (
           <div className="admin-banner-grid">
@@ -107,6 +126,7 @@ function AdminBanners({ csrfToken }) {
                   <div className="admin-actions">
                     <button type="button" className="admin-button admin-button--small" onClick={() => openEdit(banner)}>ویرایش</button>
                     <button type="button" className="admin-button admin-button--small admin-button--ghost" onClick={() => toggle(banner)}>{Number(banner.is_active) === 1 ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>
+                    <button type="button" className="admin-button admin-button--small admin-button--ghost" onClick={() => remove(banner)} disabled={deletingId === banner.id}>{deletingId === banner.id ? "در حال حذف..." : "حذف"}</button>
                   </div>
                 </div>
               </article>
