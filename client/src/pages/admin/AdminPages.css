@@ -82,8 +82,8 @@
 .admin-auth__error {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: #fcebea;
-  color: #a83232;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
   font-size: 12px;
 }
 
@@ -92,7 +92,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-white);
   font-weight: 700;
 }
 
@@ -143,7 +143,7 @@
   place-items: center;
   border-radius: 13px;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-white);
   font-size: 22px;
 }
 
@@ -527,18 +527,18 @@ textarea.admin-input {
 }
 
 .admin-status.is-positive {
-  background: #e7f5eb;
-  color: #24733b;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .admin-status.is-negative {
-  background: #fcebea;
-  color: #a83232;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .admin-status.is-neutral {
-  background: #edf1f8;
-  color: #455b7a;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .admin-actions {
@@ -577,7 +577,7 @@ textarea.admin-input {
 .admin-button--primary {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-white);
 }
 
 .admin-button--primary:hover:not(:disabled) {
@@ -603,13 +603,13 @@ textarea.admin-input {
 }
 
 .admin-alert--error {
-  background: #fcebea;
-  color: #a83232;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .admin-alert--success {
-  background: #e7f5eb;
-  color: #24733b;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .admin-empty {
@@ -736,7 +736,7 @@ textarea.admin-input {
   justify-content: center;
   overflow-y: auto;
   padding: 20px;
-  background: rgb(0 0 0 / 48%);
+  background: var(--color-overlay-light);
 }
 
 .admin-modal__content {
@@ -1023,8 +1023,8 @@ textarea.admin-input {
 .admin-warning {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: #fff4dc;
-  color: #8a5a00;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
   font-size: 11px;
   line-height: 1.8;
 }
@@ -1032,8 +1032,8 @@ textarea.admin-input {
 .admin-counter-warning {
   padding: 7px 10px;
   border-radius: 30px;
-  background: #fff4dc;
-  color: #8a5a00;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
   font-size: 11px;
 }
 
@@ -1042,7 +1042,7 @@ textarea.admin-input {
   width: 12px;
   height: 12px;
   margin-left: 7px;
-  border: 1px solid rgb(0 0 0 / 15%);
+  border: 1px solid var(--color-border-shadow);
   border-radius: 50%;
   vertical-align: middle;
 }
@@ -1052,7 +1052,7 @@ textarea.admin-input {
 }
 
 .admin-text-success {
-  color: #24733b;
+  color: var(--color-success-text);
 }
 
 .admin-readonly-card {

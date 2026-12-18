@@ -49,8 +49,8 @@
   z-index: 1;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  background: rgb(0 0 0 / 55%);
-  color: #fff;
+  background: var(--color-overlay-strong);
+  color: var(--color-white);
 }
 
 .subcategory-card:has(img) {
@@ -61,7 +61,7 @@
 
 .subcategory-card:hover {
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 /* Responsive Design */

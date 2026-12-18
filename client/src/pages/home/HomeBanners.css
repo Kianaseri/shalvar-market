@@ -1,36 +1,106 @@
 .home-banners {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-  margin-top: 32px;
-  margin-bottom: 32px;
-}
-
-.home-banners__item {
-  display: block;
+  position: relative;
+  width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-md);
   background: var(--color-surface-muted);
 }
 
-.home-banners__item img {
-  display: block;
+.home-banners__track {
+  position: relative;
   width: 100%;
-  aspect-ratio: 16 / 7;
-  object-fit: cover;
-  transition: transform 220ms ease;
+  aspect-ratio: 16 / 5;
+  max-height: 520px;
+  min-height: 180px;
 }
 
-.home-banners__item:hover img {
-  transform: scale(1.025);
+.home-banners__slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 600ms ease;
+}
+
+.home-banners__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.home-banners__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-banners__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white-overlay);
+  color: var(--color-primary);
+  font-size: 28px;
+  transform: translateY(-50%);
+}
+
+.home-banners__arrow--prev {
+  right: 18px;
+}
+
+.home-banners__arrow--next {
+  left: 18px;
+}
+
+.home-banners__dots {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-banners__dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white-muted);
+}
+
+.home-banners__dots button.is-active {
+  width: 24px;
+  border-radius: 10px;
+  background: var(--color-white);
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .home-banners {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 20px;
-    margin-bottom: 20px;
+  .home-banners__track {
+    aspect-ratio: 16 / 8;
+    min-height: 150px;
+  }
+
+  .home-banners__arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 23px;
+  }
+
+  .home-banners__arrow--prev {
+    right: 10px;
+  }
+
+  .home-banners__arrow--next {
+    left: 10px;
   }
 }

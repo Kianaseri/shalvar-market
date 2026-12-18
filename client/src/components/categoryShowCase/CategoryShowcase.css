@@ -1,69 +1,220 @@
 .category-showcase {
-  padding-block: 72px;
+  padding-block: 88px;
 }
 
 .category-showcase__heading {
-  margin-bottom: 32px;
-  text-align: center;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 34px;
+}
+
+.category-showcase__eyebrow,
+.category-showcase__note-mark {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
 }
 
 .category-showcase__heading h2 {
   margin-bottom: 8px;
-  font-size: 28px;
+  color: var(--color-text);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 800;
 }
 
 .category-showcase__heading p {
   color: var(--color-text-muted);
+  font-size: 14px;
 }
 
-.category-showcase__grid {
+.category-showcase__heading-mark {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.category-showcase__editorial {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-rows: minmax(330px, 390px) minmax(150px, 190px);
+  gap: 20px;
 }
 
 .category-card {
   position: relative;
   display: block;
+  min-width: 0;
   overflow: hidden;
-  min-height: 420px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface-muted);
   isolation: isolate;
+  background: var(--color-primary-deep);
+  color: var(--color-white);
+}
+
+.category-card--pants {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.category-card--clothing {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.category-card__image,
+.category-card__image-placeholder,
+.category-card__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .category-card__image {
-  position: absolute;
-  inset: 0;
   z-index: -2;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  transition: transform 350ms ease;
+  transition: transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.category-card__image-placeholder {
+  z-index: -2;
+  background: linear-gradient(135deg, #8d3d55, #3f0c20);
+}
+
+.category-card__shade {
+  z-index: -1;
+  background: var(--color-category-shade);
+  transition: background-color 300ms ease;
 }
 
 .category-card:hover .category-card__image {
-  transform: scale(1.05);
+  transform: scale(1.045);
 }
 
-.category-card__overlay {
+.category-card__number {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  top: 24px;
+  right: 26px;
+  color: rgb(255 250 246 / 88%);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.category-card__content {
+  position: absolute;
+  right: 30px;
+  bottom: 30px;
+  left: 30px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 18px;
-  background-color: var(--color-primary);
-  color: #ffffff;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.category-card__english {
+  margin-bottom: 5px;
+  color: var(--color-category-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 .category-card__title {
-  margin: 0;
-  font-size: 36px;
+  margin-bottom: 5px;
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.category-card__description {
+  max-width: 360px;
+  color: rgb(255 250 246 / 88%);
+  font-size: 13px;
+}
+
+.category-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgb(255 250 246 / 65%);
+  color: var(--color-white);
+  font-size: 12px;
   font-weight: 700;
+}
+
+.category-card__link span {
+  font-size: 18px;
+  transition: transform 220ms ease;
+}
+
+.category-card:hover .category-card__link span {
+  transform: translateX(-5px);
+}
+
+.category-card--clothing .category-card__content {
+  right: 24px;
+  bottom: 22px;
+  left: 24px;
+}
+
+.category-card--clothing .category-card__title {
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+.category-card--clothing .category-card__description {
+  font-size: 12px;
+}
+
+.category-card--clothing .category-card__link {
+  margin-top: 13px;
+}
+
+.category-showcase__note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 26px 30px;
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.category-showcase__note-mark {
+  margin-bottom: 8px;
+  font-size: 9px;
+}
+
+.category-showcase__note p {
+  max-width: 330px;
+  font-size: clamp(15px, 1.7vw, 19px);
+  font-weight: 600;
+  line-height: 2;
+}
+
+.category-showcase__note-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  height: 4px;
+  background: var(--color-primary);
+}
+
+.category-showcase__loading {
+  padding: 48px 20px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -75,30 +226,61 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .category-showcase {
-    padding-block: 48px;
+    padding-block: 54px;
   }
 
   .category-showcase__heading {
-    margin-bottom: 24px;
+    align-items: flex-start;
+    margin-bottom: 22px;
   }
 
   .category-showcase__heading h2 {
-    font-size: 24px;
+    font-size: 25px;
   }
 
-  .category-showcase__grid {
+  .category-showcase__heading p {
+    max-width: 290px;
+    font-size: 12px;
+  }
+
+  .category-showcase__heading-mark {
+    margin-top: 22px;
+    font-size: 9px;
+  }
+
+  .category-showcase__editorial {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 390px 300px auto;
     gap: 14px;
   }
 
-  .category-card {
-    min-height: 280px;
+  .category-card--pants,
+  .category-card--clothing {
+    grid-column: 1;
+    grid-row: auto;
   }
 
-  .category-card__overlay {
-    padding: 14px;
+  .category-card__content {
+    right: 22px;
+    bottom: 22px;
+    left: 22px;
   }
 
   .category-card__title {
-    font-size: 30px;
+    font-size: 38px;
+  }
+
+  .category-card--clothing .category-card__title {
+    font-size: 34px;
+  }
+
+  .category-card__number {
+    top: 18px;
+    right: 20px;
+  }
+
+  .category-showcase__note {
+    min-height: 145px;
+    padding: 22px;
   }
 }

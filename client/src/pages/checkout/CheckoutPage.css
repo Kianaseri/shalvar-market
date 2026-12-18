@@ -81,7 +81,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-white);
   font-family: inherit;
   font-size: 15px;
   text-align: center;
@@ -95,7 +95,7 @@
 
 .checkout-form__error {
   margin-bottom: 16px;
-  color: #b43b3b;
+  color: var(--color-danger);
   font-size: 14px;
   line-height: 1.8;
 }

@@ -1,6 +1,6 @@
 .hero {
   padding-block: 100px;
-  background-color: var(--color-surface-muted);
+  background: linear-gradient(135deg, var(--color-hero-start), var(--color-hero-end));
 }
 
 .hero__content {
@@ -32,7 +32,7 @@
   padding-inline: 28px;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-white);
   transition: background-color 180ms ease;
 }
 
@@ -53,14 +53,6 @@
   color: var(--color-text-muted);
 }
 
-.site-footer {
-  margin-top: 48px;
-  padding-block: 28px;
-  background-color: var(--color-surface-muted);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
 /* Responsive Design */
 @media (max-width: 768px) {
   .hero {
@@ -77,10 +69,5 @@
 
   .about-section {
     padding-block: 36px;
-  }
-
-  .site-footer {
-    margin-top: 32px;
-    padding-inline: 16px;
   }
 }

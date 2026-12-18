@@ -40,7 +40,7 @@
 
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  box-shadow: 0 8px 24px var(--shadow-card);
 }
 
 .product-card__image {
@@ -63,7 +63,7 @@
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-white);
   font-size: 12px;
 }
 
