@@ -9,6 +9,10 @@ import {
 } from "../../../services/api";
 import { Alert, Empty, Loading, Modal, StatusPill, formatMoney, formatNumber } from "./AdminShared";
 
+const toEnglishDigits = (value) => String(value).replace(/[۰-۹٠-٩]/g, (digit) =>
+  String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(digit) % 10),
+);
+
 const emptyVariant = () => ({
   id: null, sku: "", size: "", colorName: "", colorHex: "#222222",
   stock: "0", reserved_stock: 0, is_active: true,
@@ -71,7 +75,7 @@ function AdminProducts({ csrfToken, onProductsChanged }) {
       name: product.name || "",
       slug: product.slug || "",
       description: product.description || "",
-      price: String(product.price ?? ""),
+      price: new Intl.NumberFormat("en-US").format(Number(product.price ?? 0)),
       variants: (product.variants || []).map((variant) => ({
         id: Number(variant.id),
         sku: variant.sku || "",
@@ -141,7 +145,8 @@ function AdminProducts({ csrfToken, onProductsChanged }) {
     setError("");
     setSuccess("");
 
-    const price = Number(form.price);
+    const normalizedPrice = toEnglishDigits(form.price).replace(/[٬,\s]/g, "");
+    const price = Number(normalizedPrice);
     const categoryId = Number(form.categoryId);
     if (!Number.isSafeInteger(price) || price < 1 || !Number.isInteger(categoryId) || categoryId < 1) {
       setError("دسته‌بندی و قیمت محصول را به‌درستی وارد کنید.");
@@ -279,7 +284,7 @@ function AdminProducts({ csrfToken, onProductsChanged }) {
               <label>نام محصول<input className="admin-input" value={form.name} onChange={(e) => updateForm("name", e.target.value)} maxLength={150} required /></label>
               <label>اسلاگ انگلیسی<input className="admin-input" dir="ltr" value={form.slug} onChange={(e) => updateForm("slug", e.target.value)} maxLength={160} required /></label>
               <label>دسته‌بندی<select className="admin-input" value={form.categoryId} onChange={(e) => updateForm("categoryId", e.target.value)} required><option value="">انتخاب دسته‌بندی</option>{categories.map((category) => <option key={category.id} value={category.id} disabled={Number(category.is_active) !== 1 && String(category.id) !== String(editing?.category_id)}>{category.name}{Number(category.is_active) !== 1 ? " (غیرفعال)" : ""}</option>)}</select></label>
-              <label>قیمت به تومان<input className="admin-input" type="number" min="1" step="1" value={form.price} onChange={(e) => updateForm("price", e.target.value)} required /></label>
+              <label>قیمت به تومان<input className="admin-input" type="text" inputMode="numeric" dir="ltr" value={form.price} onChange={(e) => { const digits = toEnglishDigits(e.target.value).replace(/[^0-9]/g, ""); updateForm("price", digits ? new Intl.NumberFormat("en-US").format(Number(digits)) : ""); }} placeholder="مثلاً 1,250,000" required /></label>
             </div>
             <label>توضیحات<textarea className="admin-input" rows="3" value={form.description} onChange={(e) => updateForm("description", e.target.value)} /></label>
 

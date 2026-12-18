@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchAdminCategories, saveAdminCategory, updateAdminCategoryStatus, uploadAdminImage, resolveImageUrl } from "../../../services/api";
+import { fetchAdminCategories, saveAdminCategory, uploadAdminImage, resolveImageUrl } from "../../../services/api";
 import { Alert, Empty, Loading, Modal, StatusPill, formatNumber } from "./AdminShared";
-
-const blankCategory = () => ({ name: "", slug: "", parentId: "", image: "", sortOrder: "0" });
 
 function AdminCategories({ csrfToken }) {
   const [categories, setCategories] = useState([]);
@@ -11,7 +9,7 @@ function AdminCategories({ csrfToken }) {
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(blankCategory);
+  const [form, setForm] = useState({ name: "", slug: "", parentId: "", image: "", sortOrder: "0" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -22,13 +20,6 @@ function AdminCategories({ csrfToken }) {
   }, []);
 
   useEffect(() => { load(); }, [load]);
-
-  const openCreate = () => {
-    setEditing(null);
-    setForm(blankCategory());
-    setError("");
-    setShowForm(true);
-  };
 
   const openEdit = (category) => {
     setEditing(category);
@@ -88,18 +79,7 @@ function AdminCategories({ csrfToken }) {
     finally { setSaving(false); }
   };
 
-  const toggle = async (category) => {
-    const active = Number(category.is_active) !== 1;
-    setError("");
-    setSuccess("");
-    try {
-      await updateAdminCategoryStatus(category.id, active, csrfToken);
-      setCategories((current) => current.map((item) =>
-        item.id === category.id ? { ...item, is_active: active ? 1 : 0 } : item,
-      ));
-      setSuccess(active ? "دسته‌بندی فعال شد." : "دسته‌بندی غیرفعال شد.");
-    } catch (requestError) { setError(requestError.message); }
-  };
+
 
   return (
     <div className="admin-section">
@@ -107,12 +87,12 @@ function AdminCategories({ csrfToken }) {
       <section className="admin-panel">
         <div className="admin-panel__heading admin-panel__heading--actions">
           <div><h2>دسته‌بندی‌های فروشگاه</h2><p>{formatNumber(categories.length)} دسته‌بندی</p></div>
-          <button type="button" className="admin-button admin-button--primary" onClick={openCreate}>افزودن دسته‌بندی</button>
+          <p>دسته‌بندی‌های اصلی فروشگاه: شلوار و لباس</p>
         </div>
         {loading ? <Loading /> : categories.length === 0 ? <Empty>هنوز دسته‌بندی ثبت نشده است.</Empty> : (
           <div className="admin-table-wrap">
             <table className="admin-table">
-              <thead><tr><th>عنوان</th><th>اسلاگ</th><th>والد</th><th>محصولات</th><th>ترتیب</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+              <thead><tr><th>عنوان</th><th>اسلاگ</th><th>محصولات</th><th>ترتیب</th><th>وضعیت</th><th>عملیات</th></tr></thead>
               <tbody>
                 {categories.map((category) => (
                   <tr key={category.id}>
@@ -121,13 +101,12 @@ function AdminCategories({ csrfToken }) {
                       <strong>{category.name}</strong>
                     </div></td>
                     <td dir="ltr">{category.slug}</td>
-                    <td>{category.parent_name || "—"}</td>
+                    
                     <td>{formatNumber(category.products_count)}</td>
                     <td>{formatNumber(category.sort_order)}</td>
                     <td><StatusPill active={category.is_active} /></td>
                     <td><div className="admin-actions">
                       <button type="button" className="admin-button admin-button--small" onClick={() => openEdit(category)}>ویرایش</button>
-                      <button type="button" className="admin-button admin-button--small admin-button--ghost" onClick={() => toggle(category)}>{Number(category.is_active) === 1 ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>
                     </div></td>
                   </tr>
                 ))}
@@ -142,7 +121,6 @@ function AdminCategories({ csrfToken }) {
           <form className="admin-form" onSubmit={submit}>
             <label>نام دسته‌بندی<input className="admin-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} required /></label>
             <label>اسلاگ انگلیسی<input className="admin-input" dir="ltr" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} maxLength={120} required /></label>
-            <label>دسته‌بندی والد<select className="admin-input" value={form.parentId} onChange={(e) => setForm({ ...form, parentId: e.target.value })}><option value="">بدون والد (اصلی)</option>{categories.filter((item) => String(item.id) !== String(editing?.id)).map((item) => <option key={item.id} value={item.id} disabled={Number(item.is_active) !== 1}>{item.name}{Number(item.is_active) !== 1 ? " (غیرفعال)" : ""}</option>)}</select></label>
             <label>ترتیب نمایش<input className="admin-input" type="number" min="0" max="65535" value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} /></label>
             <div className="admin-upload-row">
               {form.image && <img src={resolveImageUrl(form.image)} alt="پیش‌نمایش دسته‌بندی" />}

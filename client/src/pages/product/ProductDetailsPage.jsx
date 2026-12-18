@@ -105,6 +105,7 @@ function ProductDetailsPage({ onAddToCart }) {
       color: selectedColor,
       availableStock,
       symbol: "👗",
+      image: product.images?.find((image) => Number(image.is_primary) === 1)?.image || product.images?.[0]?.image || "",
     });
 
     if (added) {
@@ -223,14 +224,16 @@ function ProductDetailsPage({ onAddToCart }) {
             </p>
           )}
 
-          <button
-            className="product-details__add-button"
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!selectedVariant || availableStock <= 0}
-          >
-            افزودن به سبد خرید
-          </button>
+          <div className="product-details__sticky-action">
+            <button
+              className="product-details__add-button"
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!selectedVariant || availableStock <= 0}
+            >
+              افزودن به سبد خرید
+            </button>
+          </div>
 
           {message && (
             <p className="product-details__message" role="status">

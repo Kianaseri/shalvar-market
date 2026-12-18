@@ -13,36 +13,30 @@ adminRequireCsrfForWrite($method);
 try {
     if ($method === 'GET') {
         $stmt = $pdo->query(
-            'SELECT c.id, c.parent_id, p.name AS parent_name,
+            "SELECT c.id, c.parent_id, p.name AS parent_name,
                     c.name, c.slug, c.image, c.sort_order, c.is_active,
                     c.created_at,
                     (SELECT COUNT(*) FROM products pr WHERE pr.category_id = c.id) AS products_count
              FROM categories c
              LEFT JOIN categories p ON p.id = c.parent_id
-             ORDER BY c.sort_order ASC, c.id ASC'
+             WHERE c.parent_id IS NULL AND c.slug IN ('pants', 'clothing')
+             ORDER BY c.sort_order ASC, c.id ASC"
         );
         adminSendResponse(200, ['success' => true, 'data' => $stmt->fetchAll()]);
     }
 
     $input = adminReadJson();
+    if ($method === 'POST') {
+        adminSendResponse(409, ['success' => false, 'message' => 'فروشگاه فقط دو دسته‌بندی اصلی شلوار و لباس دارد.']);
+    }
     if ($method === 'PATCH') {
         $id = adminValidatePositiveId($_GET['id'] ?? null);
         $isActive = $input['isActive'] ?? null;
         if (!is_bool($isActive)) {
             adminSendResponse(422, ['success' => false, 'message' => 'وضعیت دسته‌بندی معتبر نیست.']);
         }
-
         if (!$isActive) {
-            $children = $pdo->prepare(
-                'SELECT COUNT(*) FROM categories WHERE parent_id = :id AND is_active = 1'
-            );
-            $children->execute(['id' => $id]);
-            if ((int) $children->fetchColumn() > 0) {
-                adminSendResponse(409, [
-                    'success' => false,
-                    'message' => 'ابتدا دسته‌بندی‌های زیرمجموعه را غیرفعال کنید.',
-                ]);
-            }
+            adminSendResponse(409, ['success' => false, 'message' => 'دو دسته‌بندی اصلی فروشگاه باید فعال باقی بمانند.']);
         }
 
         $stmt = $pdo->prepare(
@@ -67,6 +61,18 @@ try {
     $sortOrder = filter_var($input['sortOrder'] ?? 0, FILTER_VALIDATE_INT);
     $id = $method === 'PUT' ? adminValidatePositiveId($_GET['id'] ?? null) : null;
 
+    if ($method === 'PUT') {
+        $allowed = $pdo->prepare("SELECT id, slug FROM categories WHERE id = :id AND parent_id IS NULL AND slug IN ('pants', 'clothing')");
+        $allowed->execute(['id' => $id]);
+        $existingCategory = $allowed->fetch();
+        if (!$existingCategory) {
+            adminSendResponse(404, ['success' => false, 'message' => 'فقط دسته‌بندی‌های اصلی شلوار و لباس قابل ویرایش هستند.']);
+        }
+        if ($slug !== $existingCategory['slug']) {
+            adminSendResponse(422, ['success' => false, 'message' => 'نامک دو دسته‌بندی اصلی قابل تغییر نیست.']);
+        }
+    }
+
     if ($parentId === '' || $parentId === 0 || $parentId === '0') {
         $parentId = null;
     } elseif ($parentId !== null) {
@@ -85,6 +91,7 @@ try {
     }
 
     if ($parentId !== null) {
+        adminSendResponse(422, ['success' => false, 'message' => 'دسته‌بندی زیرمجموعه در فروشگاه پشتیبانی نمی‌شود.']);
         $parent = $pdo->prepare('SELECT id FROM categories WHERE id = :id AND is_active = 1');
         $parent->execute(['id' => $parentId]);
         if (!$parent->fetch() || $parentId === $id) {
@@ -108,8 +115,12 @@ try {
         }
     }
 
+    if (!in_array($slug, ['pants', 'clothing'], true)) {
+        adminSendResponse(422, ['success' => false, 'message' => 'نامک دسته‌بندی باید pants یا clothing باشد.']);
+    }
+
     $data = [
-        'parent_id' => $parentId,
+        'parent_id' => null,
         'name' => $name,
         'slug' => $slug,
         'image' => $image !== '' ? $image : null,

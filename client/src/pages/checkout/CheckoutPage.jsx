@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { createOrder } from "../../services/api";
 import "./CheckoutPage.css";
 
+const toEnglishDigits = (value) => String(value).replace(/[۰-۹٠-٩]/g, (digit) =>
+  String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(digit) % 10),
+);
+
 function CheckoutPage({ cartItems, onOrderSuccess }) {
   const [formData, setFormData] = useState({
     customerName: "",
@@ -30,7 +34,7 @@ function CheckoutPage({ cartItems, onOrderSuccess }) {
 
     setFormData((currentData) => ({
       ...currentData,
-      [name]: value,
+      [name]: name === "customerPhone" ? toEnglishDigits(value).replace(/[^0-9]/g, "").slice(0, 11) : value,
     }));
   };
 
@@ -42,6 +46,10 @@ function CheckoutPage({ cartItems, onOrderSuccess }) {
     }
 
     setError("");
+    if (!/^09[0-9]{9}$/.test(formData.customerPhone)) {
+      setError("شماره موبایل معتبر نیست؛ شماره باید با 09 شروع شود و ۱۱ رقم باشد.");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -126,8 +134,8 @@ function CheckoutPage({ cartItems, onOrderSuccess }) {
               name="customerPhone"
               type="tel"
               inputMode="numeric"
-              pattern="09[0-9]{9}"
               maxLength={11}
+              title="شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد."
               autoComplete="tel"
               value={formData.customerPhone}
               onChange={handleChange}

@@ -258,6 +258,14 @@ export function updateAdminBannerStatus(bannerId, isActive, csrfToken) {
   });
 }
 
+export function deleteAdminBanner(bannerId, csrfToken) {
+  return request(`admin-banners.php?id=${encodeURIComponent(bannerId)}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { "X-CSRF-Token": csrfToken },
+  });
+}
+
 // Admin account security
 
 export function changeAdminPassword(data, csrfToken) {
@@ -266,5 +274,12 @@ export function changeAdminPassword(data, csrfToken) {
     credentials: "include",
     headers: { "X-CSRF-Token": csrfToken },
     body: JSON.stringify(data),
+  });
+}
+
+export function trackOrder(orderCode, phone) {
+  return request("track-order.php", {
+    method: "POST",
+    body: JSON.stringify({ orderCode, phone }),
   });
 }

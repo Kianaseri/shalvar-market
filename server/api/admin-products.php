@@ -433,9 +433,10 @@ try {
         unset($product);
 
         $categoriesStmt = $pdo->query(
-            'SELECT id, parent_id, name, slug, is_active
+            "SELECT id, parent_id, name, slug, is_active
              FROM categories
-             ORDER BY sort_order ASC, id ASC'
+             WHERE parent_id IS NULL AND slug IN ('pants', 'clothing')
+             ORDER BY sort_order ASC, id ASC"
         );
 
         adminSendResponse(200, [
@@ -523,8 +524,9 @@ try {
     }
 
     $categoryStmt = $pdo->prepare(
-        'SELECT id FROM categories
-         WHERE id = :id AND is_active = 1'
+        "SELECT id FROM categories
+         WHERE id = :id AND is_active = 1
+           AND parent_id IS NULL AND slug IN ('pants', 'clothing')"
     );
 
     $categoryStmt->execute([

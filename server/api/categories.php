@@ -6,10 +6,12 @@ require_once __DIR__ . '/../config/db.php';
 
 try {
     $stmt = $pdo->query(
-        'SELECT id, parent_id, name, slug, image, sort_order
+        "SELECT id, parent_id, name, slug, image, sort_order
          FROM categories
          WHERE is_active = 1
-         ORDER BY sort_order ASC, id ASC'
+           AND parent_id IS NULL
+           AND slug IN ('pants', 'clothing')
+         ORDER BY sort_order ASC, id ASC"
     );
 
     echo json_encode([

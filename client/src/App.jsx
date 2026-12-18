@@ -8,10 +8,10 @@ import {
 } from "react-router-dom";
 
 import Header from "./components/header/Header";
+import Footer from "./components/footer/Footer";
 import HomePage from "./pages/home/HomePage";
 import PantsPage from "./pages/category/PantsPage";
 import ClothingPage from "./pages/category/ClothingPage";
-import ClothingProductsPage from "./pages/category/ClothingProductsPage";
 import ProductDetailsPage from "./pages/product/ProductDetailsPage";
 import CartPage from "./pages/cart/CartPage";
 import CheckoutPage from "./pages/checkout/CheckoutPage";
@@ -118,6 +118,21 @@ function AppContent() {
       })
       .finally(() => setAuthLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (productList.length === 0) return;
+    setCartItems((currentItems) => {
+      let changed = false;
+      const nextItems = currentItems.map((item) => {
+        if (item.image) return item;
+        const product = productList.find((entry) => Number(entry.id) === item.productId);
+        if (!product?.image) return item;
+        changed = true;
+        return { ...item, image: product.image };
+      });
+      return changed ? nextItems : currentItems;
+    });
+  }, [productList]);
 
   useEffect(() => {
     try {
@@ -270,18 +285,7 @@ function AppContent() {
           }
         />
 
-        <Route
-          path="/category/clothing/:slug"
-          element={
-            <ClothingProductsPage
-              searchTerm={searchTerm}
-              products={productList}
-              categories={categories}
-              loading={productsLoading || categoriesLoading}
-              error={productsError || categoriesError}
-            />
-          }
-        />
+        <Route path="/category/clothing/:slug" element={<Navigate to="/category/clothing" replace />} />
 
         <Route
           path="/product/:slug"
@@ -337,6 +341,7 @@ function AppContent() {
           }
         />
       </Routes>
+      {!isAdminPage && <Footer />}
     </>
   );
 }

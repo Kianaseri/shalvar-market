@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { resolveImageUrl } from "../../services/api";
 import "./CartPage.css";
 
 function CartPage({ cartItems, onUpdateQuantity, onRemoveItem }) {
@@ -37,7 +38,7 @@ function CartPage({ cartItems, onUpdateQuantity, onRemoveItem }) {
           {cartItems.map((item) => (
             <article className="cart-item" key={item.key}>
               <div className="cart-item__image">
-                <span aria-hidden="true">{item.symbol}</span>
+                {item.image ? <img src={resolveImageUrl(item.image)} alt={item.name} /> : <span aria-hidden="true">{item.symbol}</span>}
               </div>
 
               <div className="cart-item__content">
