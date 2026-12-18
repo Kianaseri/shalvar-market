@@ -5,59 +5,17 @@ START TRANSACTION;
 
 INSERT INTO categories (name, slug, sort_order, is_active)
 VALUES
-    ('شلوار زنانه', 'pants', 1, 1),
-    ('لباس زنانه', 'clothing', 2, 1)
+    ('شلوار', 'pants', 1, 1),
+    ('لباس', 'clothing', 2, 1)
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
     is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'مانتو', 'manteau', 1, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'شومیز', 'shirt', 2, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'تونیک', 'tunic', 3, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'پیراهن', 'dress', 4, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'دامن', 'skirt', 5, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
-INSERT INTO categories (parent_id, name, slug, sort_order, is_active)
-SELECT id, 'ست لباس', 'sets', 6, 1
-FROM categories WHERE slug = 'clothing'
-ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    parent_id = VALUES(parent_id),
-    is_active = 1;
 
 INSERT INTO products
     (category_id, name, slug, description, price, is_active)
@@ -77,56 +35,56 @@ VALUES
     1150000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'manteau'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'مانتو کژوال',
     'casual-manteau',
     'مانتو کژوال با طراحی ساده و راحت برای استفاده روزمره.',
     1250000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'manteau'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'مانتو رسمی',
     'formal-manteau',
     'مانتو رسمی با ظاهری شیک و مناسب موقعیت‌های رسمی و کاری.',
     1680000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'shirt'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'شومیز ساده',
     'simple-shirt',
     'شومیز ساده و خوش‌پوش که به‌راحتی با انواع شلوار و دامن ست می‌شود.',
     690000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'shirt'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'شومیز مجلسی',
     'formal-shirt',
     'شومیز مجلسی با طراحی ظریف برای استایل‌های خاص و مهمانی‌ها.',
     820000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'tunic'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'تونیک روزمره',
     'everyday-tunic',
     'تونیک راحت و کاربردی برای استفاده روزمره و استایل‌های ساده.',
     750000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'dress'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'پیراهن زنانه',
     'women-dress',
     'پیراهن زنانه با طراحی شیک و مناسب دورهمی‌ها و موقعیت‌های مختلف.',
     1350000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'skirt'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'دامن چین‌دار',
     'pleated-skirt',
     'دامن چین‌دار با طراحی ظریف و قابل استفاده در استایل‌های روزمره.',
     780000, 1
 ),
 (
-    (SELECT id FROM categories WHERE slug = 'sets'),
+    (SELECT id FROM categories WHERE slug = 'clothing'),
     'ست لباس روزمره',
     'everyday-clothing-set',
     'ست لباس روزمره با ترکیبی هماهنگ برای داشتن استایلی راحت و زیبا.',
